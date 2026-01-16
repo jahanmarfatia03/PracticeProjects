@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <script>
+    window.onerror = function (msg, url, line, col, error) {
+      alert("JS Error: " + msg + "\nURL: " + url + "\nLine: " + line);
+      return false;
+    };
+    window.addEventListener('unhandledrejection', function (event) {
+      alert("Unhandled Promise Rejection: " + event.reason);
+    });
+  </script>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ultimate To-Do</title>
+  <meta name="description" content="A premium task management application built with React and FastAPI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/index-DPRZjOQ1.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index--8EhcWsS.css">
+</head>
+
+<body>
+  <div id="root"></div>
+</body>
+
+</html>

@@ -12,7 +12,12 @@ export interface TodoCreate {
     completed?: boolean;
 }
 
-const API_BASE_URL = '/api';
+export interface TodoUpdate {
+    title?: string;
+    completed?: boolean;
+}
+
+const API_BASE_URL = '';
 
 const api = axios.create({
     baseURL: API_BASE_URL,
@@ -28,6 +33,10 @@ export const todoApi = {
     },
     createTodo: async (todo: TodoCreate): Promise<Todo> => {
         const response = await api.post<Todo>('/todos', todo);
+        return response.data;
+    },
+    updateTodo: async (id: string, todo: TodoUpdate): Promise<Todo> => {
+        const response = await api.patch<Todo>(`/todos/${id}`, todo);
         return response.data;
     },
     deleteTodo: async (id: string): Promise<void> => {

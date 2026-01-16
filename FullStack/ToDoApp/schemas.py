@@ -13,3 +13,7 @@ class Todo(BaseModel):
 
     class Config:
         from_attributes = True
+
+class TodoUpdate(BaseModel):
+    title: Optional[str] = Field(None, example="Buy groceries")
+    completed: Optional[bool] = Field(None, example=True)

@@ -63,10 +63,22 @@ function App() {
         }
     };
 
-    const toggleTodo = (id: string) => {
-        // Note: The API spec doesn't have an update endpoint per the yaml, 
-        // so we'll just handle it locally for UI consistency if mocking.
-        setTodos(todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
+    const toggleTodo = async (id: string) => {
+        const todo = todos.find(t => t.id === id);
+        if (!todo) return;
+
+        const newStatus = !todo.completed;
+
+        if (isUsingMock) {
+            setTodos(todos.map(t => t.id === id ? { ...t, completed: newStatus } : t));
+        } else {
+            try {
+                const updated = await todoApi.updateTodo(id, { completed: newStatus });
+                setTodos(todos.map(t => t.id === id ? updated : t));
+            } catch (error) {
+                console.error('Failed to update todo', error);
+            }
+        }
     };
 
     return (

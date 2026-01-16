@@ -18,7 +18,14 @@ def test_api():
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
 
-    # 3. Delete the todo
+    # 3. Update the todo (Toggle completion)
+    print(f"\nTesting PATCH /todos/{todo_id}...")
+    payload = {"completed": True}
+    response = requests.patch(f"{BASE_URL}/todos/{todo_id}", json=payload)
+    print(f"Status: {response.status_code}")
+    print(f"Response: {response.json()}")
+
+    # 4. Delete the todo
     print(f"\nTesting DELETE /todos/{todo_id}...")
     response = requests.delete(f"{BASE_URL}/todos/{todo_id}")
     print(f"Status: {response.status_code}")

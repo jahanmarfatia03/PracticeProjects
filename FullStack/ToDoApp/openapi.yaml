@@ -38,6 +38,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/Todo'
   /todos/{id}:
+    patch:
+      summary: Update a todo
+      operationId: updateTodo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the todo to update
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: Todo object with fields to update
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoUpdate'
+      responses:
+        '200':
+          description: Todo updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '404':
+          description: Todo not found
     delete:
       summary: Delete a todo by ID
       operationId: deleteTodo
@@ -86,3 +113,10 @@ components:
           example: false
       required:
         - title
+    TodoUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        completed:
+          type: boolean
