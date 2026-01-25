@@ -1,0 +1,9 @@
+psutil
+fastapi
+uvicorn
+aiosqlite
+pydantic
+aiofiles
+nvidia-ml-py
+wmi
+pywin32
