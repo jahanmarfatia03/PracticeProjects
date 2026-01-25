@@ -194,7 +194,12 @@ class SystemCollector:
                         is_dup = True
                         break
             
+            
             if not is_dup:
+                # Filter out garbage "GPU 0x..." entries usually from software adapters
+                if p_gpu['name'].startswith("GPU 0x"):
+                    continue
+                    
                 # It's an Integrated GPU (Intel/AMD) or a secondary card not in NVML
                 gpus.append({
                     "id": p_gpu['id'], 
@@ -428,6 +433,7 @@ class SystemCollector:
                          # But inside it calls sync methods. So it blocks the loop.
                          # Better: Run it in a thread.
                          await asyncio.to_thread(self.run_heavy_sync)
+                         # pass
                     
                     # FAST UPDATE (Always)
                     metrics = await asyncio.to_thread(self.get_metrics)

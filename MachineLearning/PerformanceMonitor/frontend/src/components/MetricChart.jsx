@@ -34,12 +34,14 @@ export default function MetricChart({ title, data, labels, color = 'rgb(53, 162,
                 borderColor: color,
                 backgroundColor: color.replace('rgb', 'rgba').replace(')', ', 0.5)'),
                 tension: 0.4, // Smooth curve
+                pointRadius: 0, // Remove dots
             },
         ],
     };
 
     const options = {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
             legend: {
                 position: 'top',
@@ -62,5 +64,9 @@ export default function MetricChart({ title, data, labels, color = 'rgb(53, 162,
         }
     };
 
-    return <Line options={options} data={chartData} />;
+    return (
+        <div className="w-full h-full relative">
+            <Line options={options} data={chartData} />
+        </div>
+    );
 }

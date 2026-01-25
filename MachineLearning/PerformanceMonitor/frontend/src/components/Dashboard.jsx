@@ -84,7 +84,7 @@ export default function Dashboard() {
                 </TabsContent>
 
                 <TabsContent value="gpu">
-                    <GPUTab metrics={metrics} viewMode={viewMode} />
+                    <GPUTab metrics={metrics} viewMode={viewMode} history={history} />
                 </TabsContent>
 
                 <TabsContent value="storage">

@@ -1,9 +1,9 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import MetricChart from '../MetricChart';
 
-export default function GPUTab({ metrics, viewMode }) {
-    const [history, setHistory] = useState({});
+export default function GPUTab({ metrics, viewMode, history }) {
+
 
     const gpus = useMemo(() => {
         try {
@@ -15,26 +15,7 @@ export default function GPUTab({ metrics, viewMode }) {
         }
     }, [metrics.gpu_stats]);
 
-    // Maintain local history for GPU graphs since backend main history might not have per-gpu tracks yet
-    useEffect(() => {
-        if (!gpus.length) return;
 
-        setHistory(prev => {
-            const next = { ...prev };
-            const timestamp = new Date().toLocaleTimeString();
-
-            gpus.forEach(gpu => {
-                const id = gpu.id;
-                if (!next[id]) next[id] = { data: [], labels: [] };
-
-                const util = gpu.utilization_gpu || 0;
-
-                next[id].data = [...(next[id].data || []), util].slice(-30);
-                next[id].labels = [...(next[id].labels || []), timestamp].slice(-30);
-            });
-            return next;
-        });
-    }, [metrics.gpu_stats]); // Update when stats update
 
     if (!gpus.length) {
         return (
@@ -47,7 +28,7 @@ export default function GPUTab({ metrics, viewMode }) {
     return (
         <div className="space-y-6">
             {gpus.map((gpu, idx) => {
-                const gpuHistory = history[gpu.id] || { data: [], labels: [] };
+                const gpuHistory = history?.gpu?.[gpu.id] || { data: [], labels: [] };
 
                 return (
                     <Card key={idx} className="group hover:border-cyan-500/50 transition-all overflow-hidden">

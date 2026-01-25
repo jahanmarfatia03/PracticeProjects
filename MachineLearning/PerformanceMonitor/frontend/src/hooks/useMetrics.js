@@ -2,17 +2,19 @@ import { useState, useEffect } from 'react';
 
 export function useMetrics() {
     const [metrics, setMetrics] = useState(null);
+    const MAX_HISTORY = 300;
+
     const [history, setHistory] = useState({
-        cpu: [],
-        ram: [],
-        disk: [],
-        timestamps: []
+        cpu: new Array(MAX_HISTORY).fill(null),
+        ram: new Array(MAX_HISTORY).fill(null),
+        disk: new Array(MAX_HISTORY).fill(null),
+        timestamps: new Array(MAX_HISTORY).fill(''),
+        gpu: {} // Keyed by GPU ID
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [isUsingMock, setIsUsingMock] = useState(false);
 
-    const MAX_HISTORY = 30;
 
     useEffect(() => {
         const fetchMetrics = async () => {
@@ -39,10 +41,29 @@ export function useMetrics() {
             setHistory(prev => {
                 const timestamp = new Date().toLocaleTimeString();
                 return {
-                    cpu: [...prev.cpu, data.cpu_percent].slice(-MAX_HISTORY),
-                    ram: [...prev.ram, data.ram_percent].slice(-MAX_HISTORY),
-                    disk: [...prev.disk, data.disk_percent].slice(-MAX_HISTORY),
-                    timestamps: [...prev.timestamps, timestamp].slice(-MAX_HISTORY)
+                    cpu: [...prev.cpu.slice(1), data.cpu_percent],
+                    ram: [...prev.ram.slice(1), data.ram_percent],
+                    disk: [...prev.disk.slice(1), data.disk_percent],
+                    timestamps: [...prev.timestamps.slice(1), timestamp],
+                    gpu: (() => {
+                        const nextGpu = { ...prev.gpu };
+                        let gpus = [];
+                        try {
+                            gpus = typeof data.gpu_stats === 'string' ? JSON.parse(data.gpu_stats) : data.gpu_stats || [];
+                        } catch (e) { gpus = []; }
+
+                        gpus.forEach(gpu => {
+                            const id = gpu.id;
+                            if (!nextGpu[id]) {
+                                nextGpu[id] = {
+                                    data: new Array(MAX_HISTORY).fill(null),
+                                    labels: new Array(MAX_HISTORY).fill('')
+                                };
+                            }
+                            nextGpu[id].data = [...nextGpu[id].data.slice(1), gpu.utilization_gpu || 0];
+                        });
+                        return nextGpu;
+                    })()
                 };
             });
         };
@@ -112,7 +133,7 @@ export function useMetrics() {
             };
         };
 
-        const interval = setInterval(fetchMetrics, 2000);
+        const interval = setInterval(fetchMetrics, 500);
         return () => clearInterval(interval);
     }, []);
 

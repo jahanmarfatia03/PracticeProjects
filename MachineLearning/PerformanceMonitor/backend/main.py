@@ -8,6 +8,7 @@ from .collector import SystemCollector, logger
 from .logic.analysis import MetricAnalyzer
 import logging
 import os
+import time
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -20,6 +21,7 @@ analyzer = MetricAnalyzer()
 async def lifespan(app: FastAPI):
     # Startup
     await repository.init_db()
+    # Cleanup data older than 7 days to save space
     # Cleanup data older than 7 days to save space
     await repository.cleanup_old_data(days_to_keep=7)
     collection_task = asyncio.create_task(collector.start_collection_loop())
